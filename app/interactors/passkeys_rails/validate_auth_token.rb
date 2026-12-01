@@ -23,11 +23,17 @@ module PasskeysRails
       JWT.decode(auth_token,
                  PasskeysRails.auth_token_secret,
                  true,
-                 { required_claims: %w[exp agent_id], algorithm: PasskeysRails.auth_token_algorithm }).first
+                 { required_claims:, algorithm: PasskeysRails.auth_token_algorithm }).first
     rescue JWT::ExpiredSignature
       context.fail!(code: :expired_token, message: "The token has expired")
     rescue StandardError => e
       context.fail!(code: :token_error, message: e.message)
+    end
+
+    # Tokens are issued without an exp claim when auth_token_expires_in is 0.
+    # An exp claim that is present is still verified.
+    def required_claims
+      PasskeysRails.auth_token_expires_in&.zero? ? %w[agent_id] : %w[exp agent_id]
     end
   end
 end

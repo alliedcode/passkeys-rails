@@ -1,5 +1,6 @@
 ### 0.3.4 (Next)
 
+- Honor `auth_token_expires_in = 0` as "no expiration" for auth tokens
 - Your contribution here.
 
 ### 0.3.3 (2025/01/13)
