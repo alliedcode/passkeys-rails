@@ -17,10 +17,10 @@ module PasskeysRails
     end
 
     def jwt_payload
-      expiration = (Time.current + PasskeysRails.auth_token_expires_in).to_i
+      expires_in = PasskeysRails.auth_token_expires_in
 
       payload = { agent_id: agent.id }
-      payload[:exp] = expiration unless expiration.zero?
+      payload[:exp] = (Time.current + expires_in).to_i unless expires_in&.zero?
       payload
     end
   end

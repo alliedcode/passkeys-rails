@@ -33,4 +33,21 @@ RSpec.describe PasskeysRails::RefreshToken do
 
     it_behaves_like "a failing call", :expired_token, "The token has expired"
   end
+
+  context "when auth_token_expires_in is 0" do
+    let(:token) { PasskeysRails::GenerateAuthToken.call(agent:).auth_token }
+
+    before { PasskeysRails.config.auth_token_expires_in = 0 }
+
+    it "returns a new auth token without an expiration" do
+      result = call
+      expect(result).to be_success
+      expect(result.agent).to eq agent
+
+      payload, = JWT.decode(result.auth_token, PasskeysRails.auth_token_secret, true, { algorithm: PasskeysRails.auth_token_algorithm })
+
+      expect(payload['agent_id']).to eq agent.id
+      expect(payload).not_to have_key('exp')
+    end
+  end
 end
